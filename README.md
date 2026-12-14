@@ -119,7 +119,8 @@ FINAL PPE PROJECT/
 │   └── main.py                     # FastAPI entry point & static file mounting
 ├── DOCUMENTS/
 │   ├── FLOWCHARTS/                 # System architecture, pipeline & DB schema diagrams
-│   └── PPE_FINE_TUNE_RESULTS/      # YOLO11x training curves, confusion matrices & results.csv
+│   ├── PPE_FINE_TUNE_RESULTS/      # YOLO11x training curves, confusion matrices & results.csv
+│   └── Riwan Internship Documentation.pdf  # Full technical internship report
 ├── frontend/
 │   ├── index.html                  # Dashboard UI layout
 │   ├── script.js                   # Upload, MJPEG stream, Chart.js & polling logic
@@ -208,6 +209,12 @@ FINAL PPE PROJECT/
 - **Live RTSP / CCTV Ingestion:** Support continuous 24/7 IP camera feeds alongside uploaded video clips.
 - **Automated Alerting:** Trigger real-time Email, SMS, or WhatsApp notifications to site safety officers upon violation detection.
 - **Edge Deployment & Low-Light Robustness:** Optimize weights for edge devices and expand training data with night-time/infrared footage and additional PPE classes (e.g., safety harnesses, goggles).
+
+---
+
+## Documentation
+
+For the full technical walkthrough—including theoretical foundations, dataset preparation, iterative training experiments (`YOLOv8m` → `YOLO11l` → `YOLO11x`), system architecture, and evaluation screenshots—see the [Internship Documentation Report (PDF)](DOCUMENTS/Riwan%20Internship%20Documentation.pdf).
 
 ---
 
