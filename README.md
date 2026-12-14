@@ -21,32 +21,33 @@ Instead of relying on flat frame-level "blind counting" (counting helmets and wo
 
 ---
 
-## System Architecture
+## System Architecture & Workflow Diagrams
 
-The application uses a decoupled four-tier architecture so heavy video inference never blocks UI responsiveness:
+### End-to-End System Architecture
 
-```text
-┌─────────────────────────┐      POST /upload-video       ┌──────────────────────────────┐
-│   Presentation Layer    │ ────────────────────────────► │      Application Server      │
-│  HTML / CSS / JS        │ ◄──────────────────────────── │   Python + FastAPI (ASGI)    │
-│  Chart.js + MJPEG View  │   GET /video-feed, /get-stats │   Router & Lifecycle Control │
-└─────────────────────────┘                               └──────────────┬───────────────┘
-                                                                         │
-                                                                         ▼
-┌─────────────────────────┐     Worker & Incident Logs    ┌──────────────────────────────┐
-│ Data Storage Layer      │ ◄──────────────────────────── │     AI Inference Engine      │
-│  MySQL (detections &    │                               │  YOLO11x + ByteTrack +       │
-│  incident_logs tables)  │                               │  Spatial & 15-Frame Rules    │
-└─────────────────────────┘                               └──────────────────────────────┘
-```
+<p align="center">
+  <img src="DOCUMENTS/FLOWCHARTS/FULL%20SYSTEM%20ARCHITECTURE%20FLOW.png" alt="Full System Architecture Flow" width="750" />
+</p>
+
+### High-Level Project & Dashboard Workflows
+
+| Project Overview Flow | Dashboard User Flow |
+| :---: | :---: |
+| <img src="DOCUMENTS/FLOWCHARTS/BASIC%20FLOW%20OF%20PROJECT.jpg" alt="Basic Flow of Project" width="380" /> | <img src="DOCUMENTS/FLOWCHARTS/DASHBOARD%20FLOW.jpg" alt="Dashboard Flow" width="380" /> |
+
+### AI Inference & Safety Processing Pipelines
+
+| YOLO + ByteTrack Inference Flow | Safety Processing & 15-Frame Decision Tree |
+| :---: | :---: |
+| <img src="DOCUMENTS/FLOWCHARTS/YOLO%20MODEL%20DETECTION%20FLOW.png" alt="YOLO Model Detection Flow" width="400" /> | <img src="DOCUMENTS/FLOWCHARTS/SAFETY%20PROCCESSING%20PIPELINE%20FLOW.png" alt="Safety Processing Pipeline Flow" width="400" /> |
 
 ---
 
-## Model Performance
+## Model Training & Evaluation (`YOLO11x`)
 
 The final **YOLO11x** model was fine-tuned on a consolidated construction-safety dataset (sourced from Kaggle and Roboflow, normalized and split 80/10/10) for 150 epochs (`imgsz=640`, `batch=16`, `AdamW`, `lr0=0.001`, `lrf=0.01`, `cos_lr=True`, `weight_decay=0.0005`).
 
-### Validation Summary (YOLO11x)
+### Validation Summary
 
 | Class | Images | Instances | Precision | Recall | mAP@50 | mAP@50-95 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -57,7 +58,36 @@ The final **YOLO11x** model was fine-tuned on a consolidated construction-safety
 | `no vest` | 277 | 684 | 0.848 | 0.833 | 0.866 | 0.510 |
 | `no helmet` | 189 | 449 | 0.869 | 0.808 | 0.851 | 0.494 |
 
-> **Note:** `gloves` (`0.623` mAP@50) and `no gloves` (`0.657` mAP@50) were evaluated during training but excluded from runtime inference (`classes=[0, 1, 2, 3, 4]`) to maintain high reliability on distant surveillance footage.
+> **Note:** `gloves` (`0.623` mAP@50) and `no gloves` (`0.657` mAP@50) were evaluated during training but excluded from runtime inference (`classes=[0, 1, 2, 3, 4]`) to maintain high reliability on distant surveillance footage. Full epoch-by-epoch training logs are available in [results.csv](DOCUMENTS/PPE_FINE_TUNE_RESULTS/results.csv).
+
+### Training Curves
+
+![YOLO11x Training and Validation Results](DOCUMENTS/PPE_FINE_TUNE_RESULTS/results.png)
+
+### Evaluation Curves & Confusion Matrix
+
+| Precision-Recall Curve (`0.822 mAP@0.5`) | F1-Confidence Curve (`0.81` at `0.315`) |
+| :---: | :---: |
+| <img src="DOCUMENTS/PPE_FINE_TUNE_RESULTS/BoxPR_curve.png" alt="Precision-Recall Curve" width="420" /> | <img src="DOCUMENTS/PPE_FINE_TUNE_RESULTS/BoxF1_curve.png" alt="F1-Confidence Curve" width="420" /> |
+
+| Precision-Confidence Curve | Recall-Confidence Curve |
+| :---: | :---: |
+| <img src="DOCUMENTS/PPE_FINE_TUNE_RESULTS/BoxP_curve.png" alt="Precision-Confidence Curve" width="420" /> | <img src="DOCUMENTS/PPE_FINE_TUNE_RESULTS/BoxR_curve.png" alt="Recall-Confidence Curve" width="420" /> |
+
+| Normalized Confusion Matrix | Raw Confusion Matrix |
+| :---: | :---: |
+| <img src="DOCUMENTS/PPE_FINE_TUNE_RESULTS/confusion_matrix_normalized.png" alt="Normalized Confusion Matrix" width="420" /> | <img src="DOCUMENTS/PPE_FINE_TUNE_RESULTS/confusion_matrix.png" alt="Confusion Matrix" width="420" /> |
+
+---
+
+## Database Schema
+
+<p align="center">
+  <img src="DOCUMENTS/FLOWCHARTS/DATABASE%20SCHEMA.png" alt="MySQL Relational Database Schema" width="650" />
+</p>
+
+- **`detections`**: Stores one row per tracked `(video_name, worker_id)` with `has_helmet`, `has_vest`, `is_safe`, `avg_confidence`, `is_complete`, and `timestamp`.
+- **`incident_logs`**: Stores confirmed PPE infractions (`violation_type`, `confidence`, video `timestamp`) linked to `detections(id)` via `detection_id` (`ON DELETE CASCADE`).
 
 ---
 
@@ -87,6 +117,9 @@ FINAL PPE PROJECT/
 │   │   └── video_service.py        # File ingestion, cleanup & engine state helpers
 │   ├── database.py                 # MySQL initialization, logging & aggregation queries
 │   └── main.py                     # FastAPI entry point & static file mounting
+├── DOCUMENTS/
+│   ├── FLOWCHARTS/                 # System architecture, pipeline & DB schema diagrams
+│   └── PPE_FINE_TUNE_RESULTS/      # YOLO11x training curves, confusion matrices & results.csv
 ├── frontend/
 │   ├── index.html                  # Dashboard UI layout
 │   ├── script.js                   # Upload, MJPEG stream, Chart.js & polling logic
@@ -167,13 +200,6 @@ FINAL PPE PROJECT/
 | `POST` | `/reset-engine` | Stops inference, truncates MySQL tables, and schedules file cleanup |
 | `GET` | `/get-stats?filename=...` | Returns worker counts, compliance %, violation breakdown, and incident logs |
 | `GET` | `/export-csv?filename=...` | Downloads a CSV report of logged violations |
-
----
-
-## Database Schema
-
-- **`detections`**: Stores one row per tracked `(video_name, worker_id)` with `has_helmet`, `has_vest`, `is_safe`, `avg_confidence`, `is_complete`, and `timestamp`.
-- **`incident_logs`**: Stores confirmed PPE infractions (`violation_type`, `confidence`, video `timestamp`) linked to `detections(id)` via `detection_id` (`ON DELETE CASCADE`).
 
 ---
 

@@ -19,6 +19,9 @@ backend/data/raw/*
 backend/data/processed/*
 !backend/data/processed/.gitkeep
 
+# Duplicate model weights in DOCUMENTS (canonical weights live in backend/assets/models/)
+DOCUMENTS/PPE_FINE_TUNE_RESULTS/best_fine_tuned.pt
+
 # IDE & OS
 .vscode/
 .idea/
