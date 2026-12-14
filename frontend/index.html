@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI PPE Safety Dashboard</title>
+    <link rel="shortcut icon" href="favicon.ico?v=2" type="image/x-icon">
+    <link rel="icon" href="favicon.ico?v=2" type="image/x-icon">
+    <link rel="stylesheet" href="style.css?v=5">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">
+            <h2>PPE DETECTION</h2>
+        </div>
+    </header>
+
+
+    <main class="dashboard-grid">
+        
+        <div class="left-panel">
+            <div class="card video-card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-video"></i> Live Inference Feed</h3>
+                    <button id="reset-btn" class="reset-action-btn" title="Stop & Reset AI Engine">
+                        <i class="fa-solid fa-power-off"></i> Stop & Reset AI Engine
+                    </button>
+                </div>
+                
+                <div class="video-container" id="video-container">
+                    <video id="video-player" controls muted></video>
+                    <img id="live-stream-feed" style="display: none; width: 100%; height: 100%; object-fit: contain;">
+                    
+                    <div id="live-controls-overlay" class="live-controls-overlay">
+                        <div class="left-controls">
+                            <button id="live-pause-btn" class="live-ctrl-btn" title="Pause Stream">
+                                <i class="fa-solid fa-pause"></i>
+                            </button>
+                            <button id="live-stop-btn" class="live-ctrl-btn danger" title="Stop & Reset Stream">
+                                <i class="fa-solid fa-square"></i>
+                            </button>
+                        </div>
+                        <div class="right-controls">
+                            <button id="live-fullscreen-btn" class="live-ctrl-btn" title="Toggle Fullscreen">
+                                <i class="fa-solid fa-expand"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="upload-overlay" id="upload-overlay">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <p>Drag & Drop or Click to Upload Video</p>
+                        <input type="file" id="video-upload" accept="video/mp4, video/avi, video/mov">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card log-card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-clock-rotate-left"></i> Real-time Incident History</h3>
+                    <button id="export-csv" class="export-btn"><i class="fa-solid fa-download"></i> Export CSV</button>
+                </div>
+                <div class="table-container">
+                    <table class="incident-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Worker ID</th>
+                                <th>Violation</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="incident-body">
+                            <tr>
+                                <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 20px;">No incidents logged yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="kpi-container">
+                <div class="kpi-card safe">
+                    <div class="kpi-icon"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="kpi-data">
+                        <h4>Compliance Rate</h4>
+                        <h2 id="compliance-rate">0<span class="pct-symbol">%</span></h2>
+                    </div>
+                </div>
+                <div class="kpi-card danger">
+                    <div class="kpi-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="kpi-data">
+                        <h4>Total Violations</h4>
+                        <h2 id="total-violations">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="card chart-card">
+                <h3>Workforce Status</h3>
+                <div class="canvas-wrapper"><canvas id="compliancePieChart"></canvas></div>
+            </div>
+            <div class="card chart-card">
+                <h3>Detection Distribution</h3>
+                <div class="canvas-wrapper"><canvas id="ppeBarChart"></canvas></div>
+            </div>
+            <div class="card chart-card">
+                <h3>Violation Risk Profile</h3>
+                <div class="canvas-wrapper"><canvas id="violationPieChart"></canvas></div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="script.js?v=1.11"></script>
+</body>
+</html>
